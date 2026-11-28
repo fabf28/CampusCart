@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python / Django
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+*.log
+/backend/media/
+/backend/staticfiles/
+.coverage
+htmlcov/
+
+# React Native / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Native folders, if Expo generates them for you
+# (remove these two lines if you edit native code by hand)
+/mobile/ios/
+/mobile/android/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
