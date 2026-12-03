@@ -31,7 +31,8 @@ SECRET_KEY = 'django-insecure-f^y)ha9-&hn%5^xyud*$r0=%kos9tp&nlqa8rjs5!n11u6*y4i
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+#dev only, lets phones/other laptops on ur wifi reach the backend
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -43,9 +44,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'corsheaders',
+    'apps.accounts',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -128,4 +133,18 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+
+# lets the frontend (diff port) call the backend,dev only
+CORS_ALLOW_ALL_ORIGINS = True
+
+#every endpoint needs a login token unless it says AllowAny
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "apps.accounts.authentication.CampusTokenAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
 }
