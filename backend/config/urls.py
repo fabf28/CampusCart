@@ -23,4 +23,7 @@ urlpatterns = [
     # my part: login stuff + profiles/reviews/reports
     path('api/auth/', include('apps.accounts.urls')),
     path('api/', include('apps.accounts.profile_urls')),
+
+    # admin part (parth)
+    path('api/admin/', include('apps.moderation.urls')),
 ]
