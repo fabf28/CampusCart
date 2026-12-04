@@ -7,7 +7,7 @@ import { AuthProvider } from '@/features/accounts/auth-context';
 SplashScreen.preventAutoHideAsync();
 
 
-// root: (auth) = login screens, (tabs) = the app once ur logged in
+// root: (auth) = login screens, (tabs) = the app once ur logged in, (account) = profile/reviews/report pages
 // always light mode (red, black, white)
 export default function RootLayout() {
   return (
@@ -18,6 +18,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(account)" />
         </Stack>
       </ThemeProvider>
     </AuthProvider>

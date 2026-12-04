@@ -70,9 +70,10 @@ UCID_TAKEN_SQL = "SELECT 1 FROM student WHERE ucid = %s"
 
 
 
-#profiles
+#profiles (suspended = shows on their status pill)
 PROFILE_SQL = """
-SELECT p.user_id, u.fname, u.lname, u.user_type, p.bio, p.profile_picture, s.avg_rating
+SELECT p.user_id, u.fname, u.lname, u.user_type, p.bio, p.profile_picture, s.avg_rating,
+       EXISTS (SELECT 1 FROM active_suspension AS x WHERE x.student_id = p.user_id) AS suspended
 FROM profile AS p JOIN "user" AS u USING (user_id)
 LEFT JOIN student_rating AS s USING (user_id)
 WHERE p.user_id = %s
