@@ -34,18 +34,25 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DJANGO_DEBUG is false.")
-    SECRET_KEY = get_random_secret_key()
+
+    #dev only: fixed key so login tokens + verify links still work after the server restarts
+    SECRET_KEY = 'django-insecure-f^y)ha9-&hn%5^xyud*$r0=%kos9tp&nlqa8rjs5!n11u6*y4i'
 
 ALLOWED_HOSTS = [
     host.strip() for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+
+# dev only,lets a phone on ur hotspot reach the backend
+if DEBUG:
+    ALLOWED_HOSTS = ["*"]
+
 CORS_ALLOWED_ORIGINS = [
     origin.strip() for origin in os.getenv(
         "CORS_ALLOWED_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081"
     ).split(",") if origin.strip()
 ]
-CORS_URLS_REGEX = r"^/api/admin/"
+CORS_URLS_REGEX = r"^/api/"
 
 # Application definition
 
@@ -58,12 +65,14 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'apps.accounts',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -144,4 +153,15 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+
+#every endpoint needs a login token unless it says AllowAny
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "apps.accounts.authentication.CampusTokenAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
 }
