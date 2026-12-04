@@ -10,7 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,19 +29,36 @@ load_dotenv(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-f^y)ha9-&hn%5^xyud*$r0=%kos9tp&nlqa8rjs5!n11u6*y4i'
+DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DJANGO_DEBUG is false.")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+    #dev only: fixed key so login tokens + verify links still work after the server restarts
+    SECRET_KEY = 'django-insecure-f^y)ha9-&hn%5^xyud*$r0=%kos9tp&nlqa8rjs5!n11u6*y4i'
 
-#dev only, lets phones/other laptops on ur wifi reach the backend
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = [
+    host.strip() for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
+# dev only,lets a phone on ur hotspot reach the backend
+if DEBUG:
+    ALLOWED_HOSTS = ["*"]
+
+CORS_ALLOWED_ORIGINS = [
+    origin.strip() for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081"
+    ).split(",") if origin.strip()
+]
+CORS_URLS_REGEX = r"^/api/"
 
 # Application definition
 
 INSTALLED_APPS = [
+    'corsheaders',
+    'apps.moderation',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -45,7 +66,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'corsheaders',
     'apps.accounts',
 ]
 
@@ -85,7 +105,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # db = supabase postgres,url comes from .env
 DATABASES = {
-    "default": dj_database_url.config(conn_max_age=600, ssl_require=True)
+    "default": dj_database_url.config(conn_max_age=600, ssl_require=os.getenv("DATABASE_SSL_REQUIRED", "true").lower() == "true")
 }
 
 
@@ -135,9 +155,6 @@ MAILERS = {
     },
 }
 
-
-# lets the frontend (diff port) call the backend,dev only
-CORS_ALLOW_ALL_ORIGINS = True
 
 #every endpoint needs a login token unless it says AllowAny
 REST_FRAMEWORK = {
