@@ -31,13 +31,19 @@ def send_verify_email( request, user_id, email, fname ):
     token = make_verify_token( user_id )
     url = request.build_absolute_uri( reverse("accounts-verify") ) + "?token=" + token
 
-    #prints in the django terminal for now (console email)
-    send_mail(
-        subject = "Welcome to Campus Cart! Verify your email",
-        message = f"Hi {fname},\n\nClick this link to verify your UCalgary email:\n{url}\n\nThis link expires in 24 hours.",
-        from_email = None,
-        recipient_list = [email],
-    )
+    # goes to their real inbox if gmail is set up in .env,else prints in the terminal
+    try:
+        send_mail(
+            subject = "Welcome to Campus Cart! Verify your email",
+            message = f"Hi {fname},\n\nClick this link to verify your UCalgary email:\n{url}\n\nThis link expires in 24 hours.",
+            from_email = None,
+            recipient_list = [email],
+        )
+
+    except Exception as err:
+        #if sending fails dont break signup, just print the link so we can still verify
+        print( f"Couldn't send the verify email to {email} ({err}). Link: {url}" )
+
     return url
 
 

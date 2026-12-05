@@ -149,11 +149,32 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+#real emails go out thru gmail if the login is in .env, otherwise they just print in the terminal
+EMAIL_USER = os.getenv( "EMAIL_HOST_USER" )
+EMAIL_PASSWORD = os.getenv( "EMAIL_HOST_PASSWORD", "" ).replace( " ", "" )
+
+if EMAIL_USER and EMAIL_PASSWORD:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': "smtp.gmail.com",
+                'port': 587,
+                'use_tls': True,
+                'username': EMAIL_USER,
+                'password': EMAIL_PASSWORD,
+                'timeout': 10,
+            },
+        },
+    }
+
+    DEFAULT_FROM_EMAIL = f"Campus Cart <{EMAIL_USER}>"
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 
 #every endpoint needs a login token unless it says AllowAny
