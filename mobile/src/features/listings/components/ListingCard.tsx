@@ -21,88 +21,96 @@ export function ListingCard({ listing, onPress, showStatus = false, onToggleSave
       : null;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      {imageUri ? (
-        <Image source={{ uri: imageUri }} style={styles.thumb} contentFit="cover" />
-      ) : (
-        <View style={styles.placeholder}>
-          <Text style={styles.placeholderText}>{listing.category}</Text>
-        </View>
-      )}
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => [styles.mainArea, pressed && styles.pressed]}>
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={styles.thumb} contentFit="cover" />
+        ) : (
+          <View style={styles.placeholder}>
+            <Text style={styles.placeholderText}>{listing.category}</Text>
+          </View>
+        )}
 
-      <View style={styles.body}>
-        <View style={styles.topRow}>
-          <Text style={styles.title} numberOfLines={1}>
-            {listing.title}
-          </Text>
-          {showStatus ? (
-            <View
-              style={[
-                styles.statusBadge,
-                listing.status === 'active' && styles.badgeActive,
-                listing.status === 'sold' && styles.badgeSold,
-              ]}>
-              <Text
+        <View style={styles.body}>
+          <View style={styles.topRow}>
+            <Text style={styles.title} numberOfLines={1}>
+              {listing.title}
+            </Text>
+            {showStatus ? (
+              <View
                 style={[
-                  styles.statusText,
-                  listing.status === 'active' && styles.statusActiveText,
+                  styles.statusBadge,
+                  listing.status === 'active' && styles.badgeActive,
+                  listing.status === 'sold' && styles.badgeSold,
                 ]}>
-                {listing.status}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+                <Text
+                  style={[
+                    styles.statusText,
+                    listing.status === 'active' && styles.statusActiveText,
+                  ]}>
+                  {listing.status}
+                </Text>
+              </View>
+            ) : null}
+          </View>
 
-        <View style={styles.priceRow}>
           <Text style={styles.price}>${Number(listing.price).toFixed(2)}</Text>
-          {onToggleSave ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={(e) => {
-                e.stopPropagation?.();
-                onToggleSave();
-              }}
-              style={[styles.saveChip, listing.is_saved && styles.saveChipActive]}>
-              <Text style={[styles.saveChipText, listing.is_saved && styles.saveChipActiveText]}>
-                {listing.is_saved ? 'Saved ♥' : 'Save'}
-              </Text>
-            </Pressable>
+
+          <Text style={styles.meta} numberOfLines={1}>
+            {listing.condition}
+            {listing.preferred_location ? ` · ${listing.preferred_location}` : ''}
+          </Text>
+
+          {sellerName ? (
+            <Text style={styles.seller} numberOfLines={1}>
+              Seller: {sellerName}
+            </Text>
+          ) : null}
+
+          {listing.status === 'sold' && listing.buyer_fname ? (
+            <Text style={styles.soldNote} numberOfLines={1}>
+              Sold to {listing.buyer_fname} {listing.buyer_lname} for $
+              {Number(listing.final_price ?? listing.price).toFixed(2)}
+            </Text>
           ) : null}
         </View>
+      </Pressable>
 
-        <Text style={styles.meta} numberOfLines={1}>
-          {listing.condition}
-          {listing.preferred_location ? ` · ${listing.preferred_location}` : ''}
-        </Text>
-
-        {sellerName ? (
-          <Text style={styles.seller} numberOfLines={1}>
-            Seller: {sellerName}
-          </Text>
-        ) : null}
-
-        {listing.status === 'sold' && listing.buyer_fname ? (
-          <Text style={styles.soldNote} numberOfLines={1}>
-            Sold to {listing.buyer_fname} {listing.buyer_lname} for $
-            {Number(listing.final_price ?? listing.price).toFixed(2)}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
+      {onToggleSave ? (
+        <View style={styles.saveCol}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onToggleSave}
+            style={[styles.saveChip, listing.is_saved && styles.saveChipActive]}>
+            <Text style={[styles.saveChipText, listing.is_saved && styles.saveChipActiveText]}>
+              {listing.is_saved ? 'Saved ♥' : 'Save'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: Campus.white,
     borderWidth: 1,
     borderColor: Campus.border,
     borderRadius: 14,
     overflow: 'hidden',
+  },
+  mainArea: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  saveCol: {
+    paddingRight: 12,
   },
   pressed: {
     backgroundColor: Campus.lightGray,
