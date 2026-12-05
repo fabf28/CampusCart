@@ -19,6 +19,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(account)" />
+          <Stack.Screen name="(listings)" />
         </Stack>
       </ThemeProvider>
     </AuthProvider>

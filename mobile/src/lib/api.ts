@@ -37,10 +37,18 @@ function firstMessage( data: any ): string | null {
 
 type Options = { method?: string; body?: unknown };
 
+export function resolveMediaUrl( path: string | null | undefined ): string | null {
+  if ( !path ) return null;
+  if ( path.startsWith('http://') || path.startsWith('https://') ) return path;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_URL}${normalized}`;
+}
+
 export async function apiFetch<T = any>( path: string, { method = 'GET', body }: Options = {} ): Promise<T> {
   const headers: Record<string, string> = { Accept:'application/json' };
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
-  if ( body !== undefined ) headers['Content-Type'] = 'application/json';
+  if ( body !== undefined && !isFormData ) headers['Content-Type'] = 'application/json';
 
   const token = getToken();
   if ( token ) headers.Authorization = `Bearer ${token}`;
@@ -49,7 +57,7 @@ export async function apiFetch<T = any>( path: string, { method = 'GET', body }:
   const res = await fetch( `${API_URL}${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify( body ),
+    body: body === undefined ? undefined : isFormData ? ( body as FormData ) : JSON.stringify( body ),
   } );
 
   const data = await res.json().catch( () => null );
