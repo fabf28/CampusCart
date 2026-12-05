@@ -62,6 +62,7 @@ def listing_collection(request):
             condition=request.query_params.get("condition"),
             max_price=max_price,
             preferred_location=request.query_params.get("preferred_location"),
+            viewer_id=get_optional_student_id(request),
         )
         return Response(listings)
 

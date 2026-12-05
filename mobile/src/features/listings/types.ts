@@ -17,6 +17,7 @@ export type ListingSummary = {
   buyer_lname?: string | null;
   final_price?: number | null;
   sold_date?: string | null;
+  is_saved?: boolean;
   thumbnail: string | null;
 };
 

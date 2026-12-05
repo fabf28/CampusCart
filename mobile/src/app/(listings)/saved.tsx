@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -17,6 +18,12 @@ import { useSavedListings } from '@/features/listings/hooks/useListings';
 
 export default function SavedListingsScreen() {
   const { listings, loading, error, reload } = useSavedListings();
+
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
 
   async function handleRemove(listingId: number) {
     await unsaveListing(listingId);

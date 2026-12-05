@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -18,22 +18,52 @@ import {
   LISTING_CONDITIONS,
   MAX_PRICE_OPTIONS,
 } from '@/constants/listings';
+import { useAuth } from '@/features/accounts/auth-context';
+import { saveListing, unsaveListing } from '@/features/listings/api';
 import { ListingCard } from '@/features/listings/components/ListingCard';
 import { OptionPicker } from '@/features/listings/components/OptionPicker';
 import { useListings } from '@/features/listings/hooks/useListings';
 
 export default function BrowseListingsScreen() {
+  const { user } = useAuth();
   const [searchText, setSearchText] = useState('');
   const [category, setCategory] = useState('');
   const [condition, setCondition] = useState('');
   const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
 
-  const { listings, loading, error, reload } = useListings({
+  const { listings, setListings, loading, error, reload } = useListings({
     q: searchText,
     category: category || undefined,
     condition: condition || undefined,
     max_price: maxPrice,
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
+
+  async function handleToggleSave(listingId: number, currentlySaved: boolean) {
+    setListings((prev) =>
+      prev.map((item) =>
+        item.listing_id === listingId ? { ...item, is_saved: !currentlySaved } : item,
+      ),
+    );
+    try {
+      if (currentlySaved) {
+        await unsaveListing(listingId);
+      } else {
+        await saveListing(listingId);
+      }
+    } catch {
+      setListings((prev) =>
+        prev.map((item) =>
+          item.listing_id === listingId ? { ...item, is_saved: currentlySaved } : item,
+        ),
+      );
+    }
+  }
 
   function clearFilters() {
     setSearchText('');
@@ -154,6 +184,11 @@ export default function BrowseListingsScreen() {
               <ListingCard
                 key={item.listing_id}
                 listing={item}
+                onToggleSave={
+                  user && item.seller_id !== user.user_id
+                    ? () => void handleToggleSave(item.listing_id, Boolean(item.is_saved))
+                    : undefined
+                }
                 onPress={() =>
                   router.push({
                     pathname: '/(listings)/[id]',

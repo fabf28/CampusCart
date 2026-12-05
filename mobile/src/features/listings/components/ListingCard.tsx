@@ -10,9 +10,10 @@ type Props = {
   listing: ListingSummary;
   onPress: () => void;
   showStatus?: boolean;
+  onToggleSave?: () => void;
 };
 
-export function ListingCard({ listing, onPress, showStatus = false }: Props) {
+export function ListingCard({ listing, onPress, showStatus = false, onToggleSave }: Props) {
   const imageUri = resolveMediaUrl(listing.thumbnail);
   const sellerName =
     listing.seller_fname && listing.seller_lname
@@ -55,7 +56,22 @@ export function ListingCard({ listing, onPress, showStatus = false }: Props) {
           ) : null}
         </View>
 
-        <Text style={styles.price}>${Number(listing.price).toFixed(2)}</Text>
+        <View style={styles.priceRow}>
+          <Text style={styles.price}>${Number(listing.price).toFixed(2)}</Text>
+          {onToggleSave ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={(e) => {
+                e.stopPropagation?.();
+                onToggleSave();
+              }}
+              style={[styles.saveChip, listing.is_saved && styles.saveChipActive]}>
+              <Text style={[styles.saveChipText, listing.is_saved && styles.saveChipActiveText]}>
+                {listing.is_saved ? 'Saved ♥' : 'Save'}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
 
         <Text style={styles.meta} numberOfLines={1}>
           {listing.condition}
@@ -128,9 +144,35 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Campus.black,
   },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   price: {
     fontSize: 16,
     fontWeight: '700',
+    color: Campus.red,
+  },
+  saveChip: {
+    borderWidth: 1,
+    borderColor: Campus.border,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    backgroundColor: Campus.white,
+  },
+  saveChipActive: {
+    borderColor: Campus.red,
+    backgroundColor: '#FDECEE',
+  },
+  saveChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Campus.black,
+  },
+  saveChipActiveText: {
     color: Campus.red,
   },
   meta: {

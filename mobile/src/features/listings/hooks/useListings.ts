@@ -36,7 +36,7 @@ export function useListings(filters: ListingFilters) {
     void reload();
   }, [reload]);
 
-  return { listings, loading, error, reload };
+  return { listings, setListings, loading, error, reload };
 }
 
 export function useListingDetail(listingId: string | undefined) {
@@ -87,7 +87,7 @@ export function useMyListings() {
     void reload();
   }, [reload]);
 
-  return { listings, loading, error, reload };
+  return { listings, setListings, loading, error, reload };
 }
 
 export function useSavedListings() {
@@ -112,5 +112,5 @@ export function useSavedListings() {
     void reload();
   }, [reload]);
 
-  return { listings, loading, error, reload };
+  return { listings, setListings, loading, error, reload };
 }

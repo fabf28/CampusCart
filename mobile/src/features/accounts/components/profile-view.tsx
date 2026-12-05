@@ -47,15 +47,27 @@ export function ProfileView( { profile, isMe, onLogout }: Props ) {
       {isStudent ? (
         <>
           {isMe ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/(listings)/my-listings')}
-              style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-              <View style={styles.between}>
-                <Text style={styles.section}>My listings</Text>
-                <Text style={styles.chevron}>›</Text>
-              </View>
-            </Pressable>
+            <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/(listings)/my-listings')}
+                style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+                <View style={styles.between}>
+                  <Text style={styles.section}>My listings</Text>
+                  <Text style={styles.chevron}>›</Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/(listings)/saved')}
+                style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+                <View style={styles.between}>
+                  <Text style={styles.section}>Saved items</Text>
+                  <Text style={styles.chevron}>›</Text>
+                </View>
+              </Pressable>
+            </>
           ) : (
             <View style={styles.card}>
               <View style={styles.between}>

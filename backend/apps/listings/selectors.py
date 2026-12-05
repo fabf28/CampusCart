@@ -34,6 +34,7 @@ def search_listings(
     condition=None,
     max_price=None,
     preferred_location=None,
+    viewer_id=None,
 ):
     """Search and filter active listings, returning summary rows with thumbnail."""
     clauses = ["l.status = 'active'"]
@@ -61,6 +62,16 @@ def search_listings(
         params.append(f"%{preferred_location.strip()}%")
 
     where_sql = " AND ".join(clauses)
+    if viewer_id is not None:
+        saved_expr = (
+            "EXISTS (SELECT 1 FROM saves AS sv "
+            "WHERE sv.student_id = %s AND sv.listing_id = l.listing_id) AS is_saved"
+        )
+        select_params = [viewer_id]
+    else:
+        saved_expr = "false AS is_saved"
+        select_params = []
+
     sql = f"""
         SELECT l.listing_id,
                l.seller_id,
@@ -73,6 +84,7 @@ def search_listings(
                l.date_posted,
                u.fname AS seller_fname,
                u.lname AS seller_lname,
+               {saved_expr},
                (
                    SELECT i.image
                    FROM listing_image AS i
@@ -85,7 +97,7 @@ def search_listings(
         WHERE {where_sql}
         ORDER BY l.date_posted DESC, l.listing_id
     """
-    rows = _fetch_all(sql, params)
+    rows = _fetch_all(sql, [*select_params, *params])
     return [_normalize_listing_row(row) for row in rows]
 
 
