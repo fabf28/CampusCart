@@ -27,6 +27,7 @@ import {
 } from '@/features/listings/api';
 import { useListingDetail } from '@/features/listings/hooks/useListings';
 import type { ListingBuyer } from '@/features/listings/types';
+import { startConversation } from '@/features/messaging/api';
 import { resolveMediaUrl } from '@/lib/api';
 
 export default function ListingDetailScreen() {
@@ -248,14 +249,25 @@ export default function ListingDetailScreen() {
                 <Button
                   title="Message seller"
                   variant="secondary"
-                  onPress={() => {
-                    if (Platform.OS === 'web') {
-                      window.alert('Messaging opens here once the Messaging slice is wired.');
-                    } else {
-                      Alert.alert(
-                        'Messaging',
-                        'Messaging opens here once the Messaging slice is wired.',
+                  loading={busy}
+                  onPress={async () => {
+                    setActionError(null);
+                    setBusy(true);
+                    try {
+                      const conv = await startConversation({
+                        recipient_id: listing.seller_id,
+                        listing_id: listing.listing_id,
+                      });
+                      router.push({
+                        pathname: '/(messaging)/[id]',
+                        params: { id: String(conv.conversation_id) },
+                      });
+                    } catch (err) {
+                      setActionError(
+                        err instanceof Error ? err.message : 'Could not open conversation',
                       );
+                    } finally {
+                      setBusy(false);
                     }
                   }}
                 />
