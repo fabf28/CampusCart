@@ -26,8 +26,9 @@ urlpatterns = [
     path('api/auth/', include('apps.accounts.urls')),
     path('api/', include('apps.accounts.profile_urls')),
 
-    # listings part (favour)
+    # listings + messaging part (favour)
     path('api/listings/', include('apps.listings.urls')),
+    path('api/messages/', include('apps.messaging.urls')),
 
     # admin part (parth)
     path('api/admin/', include('apps.moderation.urls')),
