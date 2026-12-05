@@ -46,13 +46,24 @@ export function ProfileView( { profile, isMe, onLogout }: Props ) {
 
       {isStudent ? (
         <>
-          {/* listings page belongs to the listings part, this just links to it later */}
-          <View style={styles.card}>
-            <View style={styles.between}>
-              <Text style={styles.section}>Items for sale</Text>
-              <Text style={styles.muted}>Coming soon</Text>
+          {isMe ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/(listings)/my-listings')}
+              style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+              <View style={styles.between}>
+                <Text style={styles.section}>My listings</Text>
+                <Text style={styles.chevron}>›</Text>
+              </View>
+            </Pressable>
+          ) : (
+            <View style={styles.card}>
+              <View style={styles.between}>
+                <Text style={styles.section}>Items for sale</Text>
+                <Text style={styles.muted}>Browse on Home tab</Text>
+              </View>
             </View>
-          </View>
+          )}
 
 
           <Pressable

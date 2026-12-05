@@ -1,98 +1,317 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { TextField } from '@/components/text-field';
+import { Campus } from '@/constants/campus';
+import {
+  LISTING_CATEGORIES,
+  LISTING_CONDITIONS,
+  MAX_PRICE_OPTIONS,
+} from '@/constants/listings';
+import { ListingCard } from '@/features/listings/components/ListingCard';
+import { OptionPicker } from '@/features/listings/components/OptionPicker';
+import { useListings } from '@/features/listings/hooks/useListings';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+export default function BrowseListingsScreen() {
+  const [searchText, setSearchText] = useState('');
+  const [category, setCategory] = useState('');
+  const [condition, setCondition] = useState('');
+  const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
+
+  const { listings, loading, error, reload } = useListings({
+    q: searchText,
+    category: category || undefined,
+    condition: condition || undefined,
+    max_price: maxPrice,
+  });
+
+  function clearFilters() {
+    setSearchText('');
+    setCategory('');
+    setCondition('');
+    setMaxPrice(undefined);
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
+  const hasFilters = Boolean(searchText || category || condition || maxPrice !== undefined);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.container}>
+        {Platform.OS === 'web' ? <View style={styles.webNavSpacer} /> : null}
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.brand}>CampusCart</Text>
+            <Text style={styles.subtitle}>UCalgary Student Marketplace</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/(listings)/create')}
+            style={styles.postBtn}>
+            <Text style={styles.postBtnText}>+ Post</Text>
+          </Pressable>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <View style={styles.quickLinks}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/(listings)/my-listings')}
+            style={styles.quickPill}>
+            <Text style={styles.quickPillText}>My Listings</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/(listings)/saved')}
+            style={styles.quickPill}>
+            <Text style={styles.quickPillText}>Saved</Text>
+          </Pressable>
+          {hasFilters ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={clearFilters}
+              style={styles.clearPill}>
+              <Text style={styles.clearPillText}>Reset filters</Text>
+            </Pressable>
+          ) : null}
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <TextField
+          label="Search"
+          placeholder="Search textbooks, calculators, furniture..."
+          value={searchText}
+          onChangeText={setSearchText}
+        />
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <OptionPicker
+          label="Category"
+          options={LISTING_CATEGORIES}
+          value={category}
+          onChange={setCategory}
+          allowClear
+        />
+
+        <OptionPicker
+          label="Condition"
+          options={LISTING_CONDITIONS}
+          value={condition}
+          onChange={setCondition}
+          allowClear
+        />
+
+        <View style={styles.priceWrap}>
+          <Text style={styles.filterLabel}>Max price</Text>
+          <View style={styles.priceRow}>
+            {MAX_PRICE_OPTIONS.map((opt) => {
+              const selected = maxPrice === opt.value;
+              return (
+                <Pressable
+                  key={opt.label}
+                  accessibilityRole="button"
+                  onPress={() => setMaxPrice(opt.value)}
+                  style={[styles.priceChip, selected && styles.priceChipSelected]}>
+                  <Text style={[styles.priceChipText, selected && styles.priceChipTextSelected]}>
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {error ? (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>{error}</Text>
+            <Pressable onPress={() => void reload()}>
+              <Text style={styles.retryText}>Tap to retry</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {loading ? (
+          <View style={styles.center}>
+            <ActivityIndicator color={Campus.red} size="large" />
+          </View>
+        ) : listings.length === 0 ? (
+          <View style={styles.emptyBox}>
+            <Text style={styles.emptyTitle}>No listings found</Text>
+            <Text style={styles.emptySubtitle}>
+              Try clearing your filters or post a new item for sale.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.list}>
+            {listings.map((item) => (
+              <ListingCard
+                key={item.listing_id}
+                listing={item}
+                onPress={() =>
+                  router.push({
+                    pathname: '/(listings)/[id]',
+                    params: { id: String(item.listing_id) },
+                  })
+                }
+              />
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: Campus.white,
+  },
   container: {
-    flex: 1,
-    justifyContent: 'center',
+    padding: 16,
+    gap: 14,
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+    paddingBottom: 40,
+  },
+  webNavSpacer: {
+    height: 52,
+  },
+  header: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: 'space-between',
+    gap: 12,
   },
-  heroSection: {
+  brand: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: Campus.black,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: Campus.gray,
+  },
+  postBtn: {
+    backgroundColor: Campus.red,
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  postBtnText: {
+    color: Campus.white,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  quickLinks: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  quickPill: {
+    borderWidth: 1,
+    borderColor: Campus.border,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    backgroundColor: Campus.lightGray,
+  },
+  quickPillText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Campus.black,
+  },
+  clearPill: {
+    borderWidth: 1,
+    borderColor: Campus.red,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    backgroundColor: '#FDECEE',
+  },
+  clearPillText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Campus.red,
+  },
+  priceWrap: {
+    gap: 6,
+  },
+  filterLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Campus.black,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  priceChip: {
+    borderWidth: 1,
+    borderColor: Campus.border,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    backgroundColor: Campus.white,
+  },
+  priceChipSelected: {
+    backgroundColor: Campus.black,
+    borderColor: Campus.black,
+  },
+  priceChipText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Campus.black,
+  },
+  priceChipTextSelected: {
+    color: Campus.white,
+  },
+  center: {
+    paddingVertical: 40,
     alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
   },
-  title: {
+  errorBox: {
+    backgroundColor: '#FDECEE',
+    padding: 14,
+    borderRadius: 12,
+    gap: 6,
+  },
+  errorText: {
+    color: Campus.red,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  retryText: {
+    color: Campus.black,
+    fontSize: 13,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
+  },
+  emptyBox: {
+    paddingVertical: 36,
+    alignItems: 'center',
+    gap: 6,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: Campus.black,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: Campus.gray,
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  list: {
+    gap: 12,
   },
 });
